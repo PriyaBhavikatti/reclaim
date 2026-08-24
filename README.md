@@ -94,16 +94,17 @@ pytest                                           # guardrail + pipeline tests
 uvicorn app.main:app --reload                    # API for the dashboard
 ```
 
-The test suite (29 tests, `backend/tests/`) proves the guardrails hold: the
+The test suite (32 tests, `backend/tests/`) proves the guardrails hold: the
 agent cannot exceed 3 attempts or 2 contacts, cannot message during quiet
 hours or inside the 20h cooldown, always escalates ₹50,000+ and unknown
 causes to a human, never re-charges a paused mandate, and never touches an
 opted-out customer — plus batch determinism, metrics arithmetic, and audit
 coverage for every case.
 
-Optional live mode: set `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` (test keys)
-to create real payment-link and order objects, and `ANTHROPIC_API_KEY` for
-LLM diagnosis of unclassified failures. A committed live run
+Optional live mode: copy `backend/.env.example` to `backend/.env` and fill
+in `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` (test keys) to create real
+payment-link and order objects, and `ANTHROPIC_API_KEY` for LLM diagnosis
+of unclassified failures (plain environment variables work too). A committed live run
 (`backend/data_live/`, 12 cases) contains real test-mode object ids — plus
 one rate-limited action that degraded gracefully; see
 [WHAT_BROKE.md](WHAT_BROKE.md) for that story.
