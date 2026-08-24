@@ -27,6 +27,10 @@ def summarize(cases: list[Case]) -> dict:
     for row in by_cause.values():
         row["recovery_rate"] = round(row["recovered_cases"] / row["cases"], 3) if row["cases"] else 0.0
 
+    recovered_cases = status_counts[CaseStatus.RECOVERED.value]
+    promises = [a for c in cases for a in c.actions if "promised_at" in a.params]
+    promises_kept = sum(1 for a in promises if a.params.get("promise_kept"))
+
     return {
         "cases_total": len(cases),
         "total_at_risk_paise": total_at_risk,
@@ -36,6 +40,9 @@ def summarize(cases: list[Case]) -> dict:
             status_counts[CaseStatus.RECOVERED.value] / len(cases), 3) if cases else 0.0,
         "action_cost_paise": action_cost,
         "net_recovered_paise": recovered - action_cost,
+        "cost_per_recovery_paise": round(action_cost / recovered_cases) if recovered_cases else 0,
+        "promises_made": len(promises),
+        "promises_kept": promises_kept,
         "avg_attempts": round(sum(c.attempts for c in cases) / len(cases), 2) if cases else 0.0,
         "status_counts": dict(status_counts),
         "by_cause": dict(by_cause),
@@ -54,6 +61,8 @@ def format_report(m: dict) -> str:
         f"  ({m['recovery_rate_by_value']:.1%} by value, {m['recovery_rate_by_count']:.1%} by count)",
         f"Action cost:           {inr(m['action_cost_paise'])}",
         f"Net recovered:         {inr(m['net_recovered_paise'])}",
+        f"Cost per recovery:     {inr(m['cost_per_recovery_paise'])}",
+        f"Promises to pay:       {m['promises_kept']} kept of {m['promises_made']}",
         f"Avg attempts / case:   {m['avg_attempts']}",
         "",
         "Case outcomes: " + ", ".join(f"{k}={v}" for k, v in sorted(m["status_counts"].items())),

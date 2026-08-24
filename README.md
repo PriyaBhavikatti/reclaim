@@ -13,11 +13,12 @@ guardrails, and **reports honest numbers** for what it actually recovered.
 | Metric | Value |
 |---|---|
 | Revenue at risk | ₹11,14,270 |
-| Recovered | ₹3,00,471 (27.0% by value, 45.8% by count) |
-| Action cost | ₹52 |
-| Net recovered | **₹3,00,419** |
+| Recovered | ₹4,20,979 (37.8% by value, 54.2% by count) |
+| Action cost | ₹50 (cost per recovery ₹1) |
+| Net recovered | **₹4,20,930** |
+| Promises to pay | 4 kept of 6 tracked |
 | High-value cases escalated to human | 5 |
-| Avg interventions per case | 1.3 |
+| Avg interventions per case | 1.26 |
 
 Reproduce: `python run_batch.py --n 120 --seed 42` (deterministic under seed).
 
@@ -46,12 +47,22 @@ Reproduce: `python run_batch.py --n 120 --seed 42` (deterministic under seed).
 - **Policy** (`app/policy.py`) — per-cause playbooks with hard guardrails:
   max 3 attempts, max 2 customer contacts with 20h cooldown, quiet hours
   (9pm–9am), ₹50,000+ always escalates to a human, unknown causes are never
-  auto-recovered, paused mandates get consent-seeking reminders only.
+  auto-recovered, paused mandates get consent-seeking reminders only. Every
+  action must clear an expected-value gate — P(recovery | cause, action) ×
+  amount − action cost — and the EV is recorded on the decision so the audit
+  trail shows *why* each action was worth taking.
 - **Executor** (`app/executor.py`) — mock mode simulates customer outcomes
   with conservative per-(cause, action) recovery odds; live mode creates real
-  Razorpay test-mode payment links and retry orders (same interface).
+  Razorpay test-mode payment links and retry orders (same interface). A
+  contact can also yield a **promise to pay** ("I'll pay tomorrow") — tracked,
+  followed up when due, and honestly reported as kept or broken.
 - **Audit trail** (`app/audit.py`) — append-only JSONL of every decision,
   including the guardrails checked and the actions *not* taken.
+- **Opt-out ingestion** (`app/optout.py`) — `POST /api/webhooks/optout`
+  registers a customer opt-out: open cases close immediately as `opted_out`,
+  and guardrail 0 in the policy refuses every future action for that customer.
+  Opt-outs persist in `data/optouts.jsonl` (append-only) across restarts;
+  delete that file to reproduce clean benchmark numbers.
 
 ## Run it
 
@@ -60,8 +71,16 @@ cd backend
 python -m venv .venv && .venv/Scripts/activate   # or source .venv/bin/activate
 pip install -r requirements.txt
 python run_batch.py --n 120 --seed 42            # CLI evaluation harness
+pytest                                           # guardrail + pipeline tests
 uvicorn app.main:app --reload                    # API for the dashboard
 ```
+
+The test suite (29 tests, `backend/tests/`) proves the guardrails hold: the
+agent cannot exceed 3 attempts or 2 contacts, cannot message during quiet
+hours or inside the 20h cooldown, always escalates ₹50,000+ and unknown
+causes to a human, never re-charges a paused mandate, and never touches an
+opted-out customer — plus batch determinism, metrics arithmetic, and audit
+coverage for every case.
 
 Optional live mode: set `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` (test keys)
 to create real payment-link and order objects, and `ANTHROPIC_API_KEY` for
@@ -70,7 +89,10 @@ LLM diagnosis of unclassified failures.
 ## Honest limitations
 
 - Customer responses are simulated (no real customer clicks a test-mode
-  link); odds are conservative and centralized in `executor.py` for scrutiny.
+  link); per-action odds are conservative and centralized in `executor.py`
+  for scrutiny, though compounding over up to 3 attempts lifts per-case
+  recovery to ~38% by value — real-world results would depend on the
+  merchant's customer mix.
 - Recovery attribution is optimistic: a recovered case counts its full amount.
-- No opt-out ingestion yet — planned as a webhook that immediately closes the
-  case as `opted_out`.
+- The opt-out webhook is unauthenticated (demo only); production would verify
+  a Razorpay webhook signature before honoring the payload.

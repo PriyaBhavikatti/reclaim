@@ -10,7 +10,9 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta
 
+from .executor import RECOVERY_ODDS
 from .models import Action, ActionType, Case, CaseStatus, FailureCause
+from .optout import REGISTRY
 
 # --- Hard limits (the "bounded" in bounded recovery) -----------------------
 MAX_ATTEMPTS = 3                 # total interventions per case
@@ -65,6 +67,11 @@ def decide(case: Case, now: datetime) -> Decision:
     """Return the next action for a case, or a stop decision with its reason."""
     checked: list[str] = []
 
+    # Guardrail 0: opt-out — a customer who said stop is never touched again.
+    checked.append("opt_out_gate")
+    if case.source_event.customer_id in REGISTRY:
+        return Decision(None, stop_reason="customer_opted_out", guardrails_checked=checked)
+
     # Guardrail 1: value gate — big money goes to a human, always.
     checked.append("high_value_gate")
     if case.at_risk_paise >= HUMAN_REVIEW_THRESHOLD_PAISE and case.status != CaseStatus.ESCALATED:
@@ -91,6 +98,7 @@ def decide(case: Case, now: datetime) -> Decision:
     action_type = playbook[step]
 
     # Guardrail 4: contact frequency cap + cooldown for anything customer-facing.
+    cost = 0
     if action_type in CUSTOMER_FACING:
         checked.append("contact_cap")
         if case.contact_count >= MAX_CONTACTS:
@@ -102,15 +110,22 @@ def decide(case: Case, now: datetime) -> Decision:
         if last_contact and send_at - last_contact < CONTACT_COOLDOWN:
             send_at = _next_send_window(last_contact + CONTACT_COOLDOWN)
         checked.append("quiet_hours")
-        return Decision(_mk(case, action_type, send_at, cost=MESSAGE_COST_PAISE),
-                        guardrails_checked=checked)
+        cost = MESSAGE_COST_PAISE
+    else:
+        # Smart retry scheduling: insufficient funds waits ~48h, transient ~2h.
+        delay = timedelta(hours=48) if case.diagnosis.cause == FailureCause.INSUFFICIENT_FUNDS \
+            else timedelta(hours=2)
+        send_at = now + delay
 
-    # Guardrail 5: retries must be worth more than they cost.
+    # Guardrail 5: the action must be worth more than it costs — expected value
+    # is P(recovery | cause, action) × amount − action cost, from the same
+    # conservative odds table the executor samples outcomes from.
     checked.append("expected_value")
-    if case.at_risk_paise < MIN_EXPECTED_VALUE_PAISE:
+    odds = RECOVERY_ODDS.get((case.diagnosis.cause, action_type), 0.0)
+    expected_value = int(odds * case.at_risk_paise) - cost
+    if expected_value < MIN_EXPECTED_VALUE_PAISE:
         return Decision(None, stop_reason="below_min_expected_value", guardrails_checked=checked)
 
-    # Smart retry scheduling: insufficient funds waits ~48h, transient errors ~2h.
-    delay = timedelta(hours=48) if case.diagnosis.cause == FailureCause.INSUFFICIENT_FUNDS \
-        else timedelta(hours=2)
-    return Decision(_mk(case, action_type, now + delay), guardrails_checked=checked)
+    return Decision(_mk(case, action_type, send_at, cost=cost,
+                        recovery_odds=odds, expected_value_paise=expected_value),
+                    guardrails_checked=checked)

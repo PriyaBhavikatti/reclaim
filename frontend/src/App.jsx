@@ -45,7 +45,7 @@ function CauseBars({ byCause }) {
   );
 }
 
-function CaseTimeline({ detail, onClose }) {
+function CaseTimeline({ detail, onClose, onOptOut }) {
   if (!detail) return null;
   const { case: c, audit } = detail;
   return (
@@ -55,7 +55,13 @@ function CaseTimeline({ detail, onClose }) {
       <p>
         <b>{inr(c.source_event.amount_paise)}</b> · {c.source_event.method} ·{" "}
         <span className="pill" style={{ background: STATUS_COLORS[c.status] }}>{c.status}</span>
+        {" "}· <span className="mono">{c.source_event.customer_id}</span>
       </p>
+      {c.status !== "opted_out" && (
+        <button className="optout" onClick={() => onOptOut(c.source_event.customer_id)}>
+          Simulate opt-out webhook for {c.source_event.customer_id}
+        </button>
+      )}
       {c.diagnosis && (
         <p className="diagnosis">
           <b>{c.diagnosis.cause.replaceAll("_", " ")}</b> ({Math.round(c.diagnosis.confidence * 100)}%
@@ -71,6 +77,12 @@ function CaseTimeline({ detail, onClose }) {
             {e.action_type && <> — {e.action_type}</>}
             {e.outcome && <> → {e.outcome}</>}
             {e.stop_reason && <> ({e.stop_reason})</>}
+            {e.params?.expected_value_paise != null && (
+              <div className="guardrails">
+                expected value {inr(e.params.expected_value_paise)} at p(recovery)=
+                {e.params.recovery_odds}
+              </div>
+            )}
             {e.guardrails_checked && (
               <div className="guardrails">guardrails: {e.guardrails_checked.join(", ")}</div>
             )}
@@ -104,6 +116,16 @@ export default function App() {
   const openCase = async (id) =>
     setDetail(await (await fetch(`${API}/api/cases/${id}`)).json());
 
+  const optOutCustomer = async (customerId) => {
+    await fetch(`${API}/api/webhooks/optout`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ customer_id: customerId, reason: "simulated_from_dashboard" }),
+    });
+    setDetail(null);
+    await runBatch(); // same seed → same customers: their cases now close as opted_out
+  };
+
   return (
     <div className="app">
       <header>
@@ -124,6 +146,8 @@ export default function App() {
                   sub={`cost ${inr(metrics.action_cost_paise)}`} />
             <Stat label="Escalated to human" value={metrics.status_counts.escalated || 0}
                   sub="high-value / unknown cause" />
+            <Stat label="Promises kept" value={`${metrics.promises_kept}/${metrics.promises_made}`}
+                  sub="promise-to-pay follow-ups" />
           </div>
           <CauseBars byCause={metrics.by_cause} />
         </>
@@ -133,13 +157,14 @@ export default function App() {
         <h2>Cases</h2>
         <table>
           <thead>
-            <tr><th>case</th><th>amount</th><th>method</th><th>cause</th>
+            <tr><th>case</th><th>customer</th><th>amount</th><th>method</th><th>cause</th>
                 <th>attempts</th><th>status</th></tr>
           </thead>
           <tbody>
             {cases.map((c) => (
               <tr key={c.case_id} onClick={() => openCase(c.case_id)}>
                 <td className="mono">{c.case_id}</td>
+                <td className="mono">{c.customer_id}</td>
                 <td>{inr(c.amount_paise)}</td>
                 <td>{c.method}</td>
                 <td>{c.cause?.replaceAll("_", " ")}</td>
@@ -152,7 +177,7 @@ export default function App() {
         </table>
       </div>
 
-      <CaseTimeline detail={detail} onClose={() => setDetail(null)} />
+      <CaseTimeline detail={detail} onClose={() => setDetail(null)} onOptOut={optOutCustomer} />
     </div>
   );
 }

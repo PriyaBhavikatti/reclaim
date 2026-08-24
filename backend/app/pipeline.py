@@ -49,7 +49,9 @@ def run_case(case: Case, executor: Executor, audit: AuditTrail,
     while now < deadline:
         decision = decide(case, now)
         if decision.action is None:
-            case.status = CaseStatus.EXHAUSTED
+            case.status = (CaseStatus.OPTED_OUT
+                           if decision.stop_reason == "customer_opted_out"
+                           else CaseStatus.EXHAUSTED)
             case.closed_at = now
             audit.record("stopped", case.case_id, now,
                          stop_reason=decision.stop_reason,
@@ -83,6 +85,18 @@ def run_case(case: Case, executor: Executor, audit: AuditTrail,
         audit.record("executed", case.case_id, now,
                      action_type=action.type.value, outcome=action.outcome,
                      cost_paise=action.cost_paise)
+
+        if action.outcome == "promised_to_pay":
+            # Track the promise and check back when it comes due.
+            due = datetime.fromisoformat(action.params["promised_at"])
+            now = max(now, due)
+            if executor.resolve_promise(case, now):
+                action.outcome = "recovered"
+                action.params["promise_kept"] = True
+                audit.record("promise_kept", case.case_id, now)
+            else:
+                action.params["promise_kept"] = False
+                audit.record("promise_broken", case.case_id, now)
 
         if action.outcome == "recovered":
             case.status = CaseStatus.RECOVERED

@@ -61,6 +61,9 @@ tbody tr:hover { background: #1d212b; }
           padding: 20px 22px; overflow-y: auto; box-shadow: -12px 0 40px rgba(0,0,0,0.5); }
 .drawer h2 { font-size: 16px; }
 .close { background: transparent; color: var(--muted); padding: 4px 8px; float: right; }
+.optout { background: transparent; border: 1px solid var(--bad); color: var(--bad);
+          font-size: 12px; padding: 6px 12px; margin-bottom: 10px; }
+.optout:hover { background: var(--bad); color: #0d0f13; }
 .diagnosis { font-size: 13px; color: #c9c5bd; background: #10131a;
              border-left: 3px solid var(--accent); padding: 8px 12px; border-radius: 4px; }
 .timeline { list-style: none; padding: 0; font-size: 13px; }

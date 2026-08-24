@@ -4,3 +4,5 @@ pydantic>=2.7
 # Optional live integrations (mock mode runs without these):
 razorpay>=1.4
 anthropic>=0.40
+# Tests:
+pytest>=8

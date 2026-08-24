@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 import random
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from .models import Action, ActionType, Case, FailureCause
 
@@ -28,6 +28,16 @@ RECOVERY_ODDS: dict[tuple[FailureCause, ActionType], float] = {
     (FailureCause.MANDATE_PAUSED, ActionType.REMINDER): 0.18,
     (FailureCause.INVOICE_OVERDUE, ActionType.INVOICE_ESCALATION): 0.30,
 }
+
+# Chance a customer-facing nudge yields a promise to pay ("I'll pay tomorrow")
+# instead of an immediate payment, and the rate at which promises are kept
+# when they come due. Conservative, like the recovery odds above.
+PROMISE_ODDS: dict[ActionType, float] = {
+    ActionType.REMINDER: 0.12,
+    ActionType.INVOICE_ESCALATION: 0.20,
+    ActionType.PAYMENT_LINK: 0.08,
+}
+PROMISE_KEPT_RATE = 0.5
 
 
 class Executor:
@@ -49,9 +59,17 @@ class Executor:
         odds = RECOVERY_ODDS.get((case.diagnosis.cause, action.type), 0.0)
         if self._rng.random() < odds:
             action.outcome = "recovered"
-        else:
-            action.outcome = "failed_again" if action.type == ActionType.SMART_RETRY else "no_response"
+            return action
+        if self._rng.random() < PROMISE_ODDS.get(action.type, 0.0):
+            action.outcome = "promised_to_pay"
+            action.params["promised_at"] = (action.executed_at + timedelta(hours=24)).isoformat()
+            return action
+        action.outcome = "failed_again" if action.type == ActionType.SMART_RETRY else "no_response"
         return action
+
+    def resolve_promise(self, case: Case, now: datetime) -> bool:
+        """Whether the customer keeps a promise-to-pay when it comes due."""
+        return self._rng.random() < PROMISE_KEPT_RATE
 
     def _execute_live(self, case: Case, action: Action) -> Action:
         """Razorpay test-mode execution: real API objects, simulated customer."""
