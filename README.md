@@ -24,19 +24,38 @@ Reproduce: `python run_batch.py --n 120 --seed 42` (deterministic under seed).
 
 ## Architecture
 
-```
-                       ┌─────────────────────────────────────────────┐
- Razorpay test-mode    │                RECOVERY LOOP                │
- events / simulator ──▶│  detect ─▶ diagnose ─▶ decide ─▶ execute    │──▶ metrics
- (failed, abandoned,   │            (rules +     (policy   (retry /  │    (batch
-  overdue)             │             LLM)         + guard-  link /   │     report)
-                       │                          rails)    remind)  │
-                       └───────────────────┬─────────────────────────┘
-                                           │ every step
-                                           ▼
-                                  append-only audit trail
-                                  (JSONL: decisions, guardrails
-                                   checked, outcomes)
+```mermaid
+flowchart TB
+    EV["At-risk payment events<br/>failed · abandoned · overdue<br/>(simulator or Razorpay test-mode)"]
+    EV --> DET["Detector<br/><i>pipeline.py</i>"]
+    DET --> DIA["Diagnoser<br/><i>diagnoser.py</i>"]
+    DIA -->|"known error reason"| RULES["deterministic rules<br/>(the money path)"]
+    DIA -->|"unclassifiable only"| LLM["Claude fallback<br/>classify + explain,<br/><b>never decides actions</b>"]
+    RULES --> POL
+    LLM --> POL
+
+    subgraph POL["Policy — <i>policy.py</i> (guardrails checked in order, every decision)"]
+        direction TB
+        G0["0 · opt-out gate"] --> G1["1 · ₹50,000+ → human"]
+        G1 --> G2["2 · max 3 attempts"] --> G3["3 · unknown cause → human"]
+        G3 --> G4["4 · ≤2 contacts · 20h cooldown · quiet hours 9pm–9am"]
+        G4 --> G5["5 · expected value = p(recovery)×amount − cost"]
+    end
+
+    POL -->|"bounded action"| EXE["Executor — <i>executor.py</i>"]
+    EXE -->|mock| SIM["simulated customer<br/>conservative odds"]
+    EXE -->|live| RZP["Razorpay test-mode APIs<br/>payment links · retry orders<br/>throttled + backoff + graceful degrade"]
+    SIM --> OUT["recovered · promise-to-pay · no response"]
+    RZP --> OUT
+    OUT -->|"promise due → kept / broken"| MET["Metrics<br/>honest batch report"]
+
+    HOOK["POST /api/webhooks/optout"] --> REG[("opt-out registry<br/>persistent JSONL")]
+    REG --> G0
+
+    DET -.-> AUD[("append-only audit trail<br/>every decision, guardrail<br/>checked, action NOT taken")]
+    DIA -.-> AUD
+    POL -.-> AUD
+    EXE -.-> AUD
 ```
 
 - **Detector** (`app/pipeline.py`) — turns failed/abandoned/overdue payment
