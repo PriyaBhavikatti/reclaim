@@ -86,6 +86,21 @@ def audit(limit: int = 200) -> list[dict]:
     return _state["audit"].entries[-limit:]
 
 
+@app.post("/api/reconcile")
+def reconcile() -> dict:
+    """Re-attribute cases whose payment links were actually paid (live mode)."""
+    import os
+
+    from .reconcile import reconcile_cases
+
+    if not _state["cases"]:
+        raise HTTPException(404, "No batch has been run yet. POST /api/run first.")
+    if not os.environ.get("RAZORPAY_KEY_ID"):
+        raise HTTPException(400, "Live keys not configured — nothing to reconcile.")
+    confirmed = reconcile_cases(_state["cases"], audit=_state["audit"])
+    return {"ok": True, "real_payments": confirmed}
+
+
 class OptOutHook(BaseModel):
     customer_id: str
     reason: Optional[str] = None

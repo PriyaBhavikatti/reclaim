@@ -1,5 +1,7 @@
 # Reclaim — AI Revenue Recovery Agent
 
+[![tests](https://github.com/PriyaBhavikatti/reclaim/actions/workflows/tests.yml/badge.svg)](https://github.com/PriyaBhavikatti/reclaim/actions/workflows/tests.yml)
+
 **Razorpay AI Buildathon · Track 03: AI Revenue Recovery**
 
 Merchants lose revenue in small, silent ways: a card gets declined, a UPI app
@@ -111,11 +113,14 @@ one rate-limited action that degraded gracefully; see
 
 ## Honest limitations
 
-- Customer responses are simulated (no real customer clicks a test-mode
-  link); per-action odds are conservative and centralized in `executor.py`
-  for scrutiny, though compounding over up to 3 attempts lifts per-case
-  recovery to ~38% by value — real-world results would depend on the
-  merchant's customer mix.
+- Customer responses are simulated by default; per-action odds are
+  conservative and centralized in `executor.py` for scrutiny, though
+  compounding over up to 3 attempts lifts per-case recovery to ~38% by
+  value — real-world results would depend on the merchant's customer mix.
+  **Reconciliation closes part of this gap**: pay any recovery link from a
+  live batch with a [Razorpay test card](https://razorpay.com/docs/payments/payments/test-card-details/),
+  run `python reconcile.py`, and the case is re-attributed as a *real*
+  recovery from the live API event (`recoveries_real` in the metrics).
 - Recovery attribution is optimistic: a recovered case counts its full amount.
 - The opt-out webhook is unauthenticated (demo only); production would verify
   a Razorpay webhook signature before honoring the payload.

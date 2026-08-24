@@ -43,6 +43,8 @@ def summarize(cases: list[Case]) -> dict:
         "cost_per_recovery_paise": round(action_cost / recovered_cases) if recovered_cases else 0,
         "promises_made": len(promises),
         "promises_kept": promises_kept,
+        "recoveries_real": sum(1 for c in cases for a in c.actions
+                               if a.params.get("real_payment")),
         "avg_attempts": round(sum(c.attempts for c in cases) / len(cases), 2) if cases else 0.0,
         "status_counts": dict(status_counts),
         "by_cause": dict(by_cause),
@@ -63,6 +65,7 @@ def format_report(m: dict) -> str:
         f"Net recovered:         {inr(m['net_recovered_paise'])}",
         f"Cost per recovery:     {inr(m['cost_per_recovery_paise'])}",
         f"Promises to pay:       {m['promises_kept']} kept of {m['promises_made']}",
+        f"Real (API-confirmed):  {m['recoveries_real']} recoveries",
         f"Avg attempts / case:   {m['avg_attempts']}",
         "",
         "Case outcomes: " + ", ".join(f"{k}={v}" for k, v in sorted(m["status_counts"].items())),
