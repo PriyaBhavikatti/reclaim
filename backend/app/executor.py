@@ -9,9 +9,16 @@ from __future__ import annotations
 
 import os
 import random
+import time
 from datetime import datetime, timedelta
 
 from .models import Action, ActionType, Case, FailureCause
+
+# The batch runs on a simulated clock, so actions hours apart in simulation
+# hit the real API milliseconds apart — which trips Razorpay's test-mode
+# rate limiter. Live calls are therefore spaced and retried with backoff.
+LIVE_MIN_INTERVAL_S = 1.2
+LIVE_MAX_RETRIES = 4
 
 # P(recovery) for (cause, action). Deliberately conservative.
 RECOVERY_ODDS: dict[tuple[FailureCause, ActionType], float] = {
@@ -44,6 +51,8 @@ class Executor:
     def __init__(self, seed: int = 7):
         self._rng = random.Random(seed)
         self.live = bool(os.environ.get("RAZORPAY_KEY_ID"))
+        self._client = None
+        self._last_live_call = 0.0
 
     def execute(self, case: Case, action: Action, now: datetime) -> Action:
         """Execute the action and record its outcome on the Action itself."""
@@ -71,29 +80,51 @@ class Executor:
         """Whether the customer keeps a promise-to-pay when it comes due."""
         return self._rng.random() < PROMISE_KEPT_RATE
 
+    def _razorpay(self):
+        if self._client is None:
+            import razorpay  # lazy import; mock mode needs no SDK
+            self._client = razorpay.Client(auth=(os.environ["RAZORPAY_KEY_ID"],
+                                                 os.environ["RAZORPAY_KEY_SECRET"]))
+        return self._client
+
+    def _call_live(self, fn, payload: dict) -> dict:
+        """Rate-limited API call with exponential backoff on 'Too many requests'."""
+        for attempt in range(LIVE_MAX_RETRIES):
+            wait = self._last_live_call + LIVE_MIN_INTERVAL_S - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            self._last_live_call = time.monotonic()
+            try:
+                return fn(payload)
+            except Exception as e:
+                if "Too many requests" not in str(e) or attempt == LIVE_MAX_RETRIES - 1:
+                    raise
+                time.sleep(2 ** attempt)
+
     def _execute_live(self, case: Case, action: Action) -> Action:
         """Razorpay test-mode execution: real API objects, simulated customer."""
-        import razorpay  # lazy import; mock mode needs no SDK
-
-        client = razorpay.Client(auth=(os.environ["RAZORPAY_KEY_ID"],
-                                       os.environ["RAZORPAY_KEY_SECRET"]))
-        if action.type in (ActionType.PAYMENT_LINK, ActionType.REMINDER,
-                           ActionType.INVOICE_ESCALATION):
-            link = client.payment_link.create({
-                "amount": case.at_risk_paise,
-                "currency": "INR",
-                "description": f"Recovery for {case.source_event.order_id}",
-                "notes": {"case_id": case.case_id, "agent": "revenue-recovery"},
-            })
-            action.params["payment_link_id"] = link["id"]
-            action.params["short_url"] = link.get("short_url")
-        elif action.type == ActionType.SMART_RETRY:
-            order = client.order.create({
-                "amount": case.at_risk_paise,
-                "currency": "INR",
-                "notes": {"case_id": case.case_id, "retry_of": case.source_event.order_id},
-            })
-            action.params["retry_order_id"] = order["id"]
+        try:
+            if action.type in (ActionType.PAYMENT_LINK, ActionType.REMINDER,
+                               ActionType.INVOICE_ESCALATION):
+                link = self._call_live(self._razorpay().payment_link.create, {
+                    "amount": case.at_risk_paise,
+                    "currency": "INR",
+                    "description": f"Recovery for {case.source_event.order_id}",
+                    "notes": {"case_id": case.case_id, "agent": "revenue-recovery"},
+                })
+                action.params["payment_link_id"] = link["id"]
+                action.params["short_url"] = link.get("short_url")
+            elif action.type == ActionType.SMART_RETRY:
+                order = self._call_live(self._razorpay().order.create, {
+                    "amount": case.at_risk_paise,
+                    "currency": "INR",
+                    "notes": {"case_id": case.case_id, "retry_of": case.source_event.order_id},
+                })
+                action.params["retry_order_id"] = order["id"]
+        except Exception as e:
+            # Graceful degradation: a live API failure must never lose the
+            # case — record the error honestly and continue in mock mode.
+            action.params["live_error"] = str(e)
         # Customer behaviour still needs simulating in test mode — no real
         # customer will click the link — so outcome sampling stays shared.
         return self._execute_mock(case, action)

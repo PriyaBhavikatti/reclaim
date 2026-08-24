@@ -1,0 +1,547 @@
+[
+  {
+    "case_id": "case_966636391839",
+    "source_event": {
+      "event_id": "evt_b2b9437a28df6e",
+      "order_id": "order_27cd8130472293",
+      "customer_id": "cust_4527",
+      "amount_paise": 163800,
+      "method": "upi",
+      "status": "failed",
+      "error_code": "BAD_REQUEST_ERROR",
+      "error_reason": "upi_app_crash_or_timeout",
+      "created_at": "2026-08-20T09:53:00",
+      "metadata": {
+        "sim": true,
+        "index": 2
+      }
+    },
+    "status": "recovered",
+    "diagnosis": {
+      "cause": "upi_app_failure",
+      "confidence": 0.95,
+      "retriable": true,
+      "explanation": "The UPI app failed or timed out mid-payment. The customer intended to pay; a fresh payment link converts well here."
+    },
+    "actions": [
+      {
+        "action_id": "act_941b95198f47",
+        "case_id": "case_966636391839",
+        "type": "payment_link",
+        "scheduled_at": "2026-08-20T09:53:00",
+        "executed_at": "2026-08-20T09:53:00",
+        "params": {
+          "recovery_odds": 0.55,
+          "expected_value_paise": 90040,
+          "payment_link_id": "plink_TTVr9fe61hD98W",
+          "short_url": "https://rzp.io/rzp/s7u81c45",
+          "promised_at": "2026-08-21T09:53:00",
+          "promise_kept": true
+        },
+        "outcome": "recovered",
+        "cost_paise": 50
+      }
+    ],
+    "recovered_paise": 163800,
+    "attempts": 1,
+    "contact_count": 1,
+    "closed_at": "2026-08-21T09:53:00"
+  },
+  {
+    "case_id": "case_75c9d120a38e",
+    "source_event": {
+      "event_id": "evt_448aaa9e66b2bc",
+      "order_id": "order_f16287e4e9c349",
+      "customer_id": "cust_6155",
+      "amount_paise": 487600,
+      "method": "card",
+      "status": "abandoned",
+      "error_code": null,
+      "error_reason": null,
+      "created_at": "2026-08-20T13:22:00",
+      "metadata": {
+        "sim": true,
+        "index": 8
+      }
+    },
+    "status": "exhausted",
+    "diagnosis": {
+      "cause": "customer_dropoff",
+      "confidence": 0.9,
+      "retriable": false,
+      "explanation": "Checkout was opened but never completed. A single gentle reminder with a one-tap payment link is the appropriate intervention."
+    },
+    "actions": [
+      {
+        "action_id": "act_5b48407276f8",
+        "case_id": "case_75c9d120a38e",
+        "type": "reminder",
+        "scheduled_at": "2026-08-20T13:22:00",
+        "executed_at": "2026-08-20T13:22:00",
+        "params": {
+          "recovery_odds": 0.22,
+          "expected_value_paise": 107222,
+          "payment_link_id": "plink_TTVrA9i9WL1QxE",
+          "short_url": "https://rzp.io/rzp/m08RTn0"
+        },
+        "outcome": "no_response",
+        "cost_paise": 50
+      }
+    ],
+    "recovered_paise": 0,
+    "attempts": 1,
+    "contact_count": 1,
+    "closed_at": "2026-08-20T13:52:00"
+  },
+  {
+    "case_id": "case_916ceec3c123",
+    "source_event": {
+      "event_id": "evt_a0ee89aed453dd",
+      "order_id": "order_5c941cf0dc98d2",
+      "customer_id": "cust_4150",
+      "amount_paise": 9961500,
+      "method": "upi",
+      "status": "failed",
+      "error_code": "BAD_REQUEST_ERROR",
+      "error_reason": "network_error",
+      "created_at": "2026-08-20T19:45:00",
+      "metadata": {
+        "sim": true,
+        "index": 4
+      }
+    },
+    "status": "escalated",
+    "diagnosis": {
+      "cause": "network_error",
+      "confidence": 0.95,
+      "retriable": true,
+      "explanation": "A network error interrupted the payment. An automatic retry shortly after is safe and usually succeeds."
+    },
+    "actions": [
+      {
+        "action_id": "act_aa65431749a7",
+        "case_id": "case_916ceec3c123",
+        "type": "escalate_human",
+        "scheduled_at": "2026-08-20T19:45:00",
+        "executed_at": "2026-08-20T19:45:00",
+        "params": {
+          "reason": "amount \u20b999,615 exceeds auto-recovery threshold"
+        },
+        "outcome": "n/a",
+        "cost_paise": 0
+      }
+    ],
+    "recovered_paise": 0,
+    "attempts": 0,
+    "contact_count": 0,
+    "closed_at": "2026-08-20T19:45:00"
+  },
+  {
+    "case_id": "case_8af4750a62ff",
+    "source_event": {
+      "event_id": "evt_c17af08a1745d6",
+      "order_id": "order_27209bdf1c11f7",
+      "customer_id": "cust_3621",
+      "amount_paise": 139700,
+      "method": "emandate",
+      "status": "failed",
+      "error_code": "BAD_REQUEST_ERROR",
+      "error_reason": "mandate_paused_by_customer",
+      "created_at": "2026-08-21T03:53:00",
+      "metadata": {
+        "sim": true,
+        "index": 10
+      }
+    },
+    "status": "exhausted",
+    "diagnosis": {
+      "cause": "mandate_paused",
+      "confidence": 0.95,
+      "retriable": false,
+      "explanation": "The customer paused their e-mandate. Automatic re-charges are not permitted; only a consent-seeking reminder is compliant."
+    },
+    "actions": [
+      {
+        "action_id": "act_81d8b543db83",
+        "case_id": "case_8af4750a62ff",
+        "type": "reminder",
+        "scheduled_at": "2026-08-21T09:05:00",
+        "executed_at": "2026-08-21T09:05:00",
+        "params": {
+          "recovery_odds": 0.18,
+          "expected_value_paise": 25096,
+          "payment_link_id": "plink_TTVrBZ0QtmiQbh",
+          "short_url": "https://rzp.io/rzp/HBajM2pa"
+        },
+        "outcome": "no_response",
+        "cost_paise": 50
+      }
+    ],
+    "recovered_paise": 0,
+    "attempts": 1,
+    "contact_count": 1,
+    "closed_at": "2026-08-21T09:35:00"
+  },
+  {
+    "case_id": "case_2271251d8fdf",
+    "source_event": {
+      "event_id": "evt_beb799193f22fa",
+      "order_id": "order_bf3c4c06434308",
+      "customer_id": "cust_8019",
+      "amount_paise": 237800,
+      "method": "card",
+      "status": "failed",
+      "error_code": "BAD_REQUEST_ERROR",
+      "error_reason": "insufficient_funds",
+      "created_at": "2026-08-21T04:30:00",
+      "metadata": {
+        "sim": true,
+        "index": 9
+      }
+    },
+    "status": "recovered",
+    "diagnosis": {
+      "cause": "insufficient_funds",
+      "confidence": 0.95,
+      "retriable": true,
+      "explanation": "The customer's account lacked funds at charge time. Retrying near the start of the month (salary credit) has the best recovery odds."
+    },
+    "actions": [
+      {
+        "action_id": "act_275cd7f93081",
+        "case_id": "case_2271251d8fdf",
+        "type": "smart_retry",
+        "scheduled_at": "2026-08-23T04:30:00",
+        "executed_at": "2026-08-23T04:30:00",
+        "params": {
+          "recovery_odds": 0.4,
+          "expected_value_paise": 95120,
+          "retry_order_id": "order_TTVrCV5OFAt2n0"
+        },
+        "outcome": "recovered",
+        "cost_paise": 0
+      }
+    ],
+    "recovered_paise": 237800,
+    "attempts": 1,
+    "contact_count": 0,
+    "closed_at": "2026-08-23T04:30:00"
+  },
+  {
+    "case_id": "case_e4a1626d3dd0",
+    "source_event": {
+      "event_id": "evt_06cb0fb39a1de6",
+      "order_id": "order_a65ed389b74d0f",
+      "customer_id": "cust_9928",
+      "amount_paise": 88200,
+      "method": "upi",
+      "status": "failed",
+      "error_code": "BAD_REQUEST_ERROR",
+      "error_reason": "network_error",
+      "created_at": "2026-08-21T14:51:00",
+      "metadata": {
+        "sim": true,
+        "index": 1
+      }
+    },
+    "status": "recovered",
+    "diagnosis": {
+      "cause": "network_error",
+      "confidence": 0.95,
+      "retriable": true,
+      "explanation": "A network error interrupted the payment. An automatic retry shortly after is safe and usually succeeds."
+    },
+    "actions": [
+      {
+        "action_id": "act_eed92ac3d5ba",
+        "case_id": "case_e4a1626d3dd0",
+        "type": "smart_retry",
+        "scheduled_at": "2026-08-21T16:51:00",
+        "executed_at": "2026-08-21T16:51:00",
+        "params": {
+          "recovery_odds": 0.65,
+          "expected_value_paise": 57330,
+          "retry_order_id": "order_TTVrDkXU1FbW8H"
+        },
+        "outcome": "recovered",
+        "cost_paise": 0
+      }
+    ],
+    "recovered_paise": 88200,
+    "attempts": 1,
+    "contact_count": 0,
+    "closed_at": "2026-08-21T16:51:00"
+  },
+  {
+    "case_id": "case_46b56956fcfe",
+    "source_event": {
+      "event_id": "evt_1a3d1fa7bc8960",
+      "order_id": "order_8b9d2434e465e1",
+      "customer_id": "cust_2424",
+      "amount_paise": 162500,
+      "method": "netbanking",
+      "status": "failed",
+      "error_code": "BAD_REQUEST_ERROR",
+      "error_reason": "network_error",
+      "created_at": "2026-08-21T18:26:00",
+      "metadata": {
+        "sim": true,
+        "index": 0
+      }
+    },
+    "status": "recovered",
+    "diagnosis": {
+      "cause": "network_error",
+      "confidence": 0.95,
+      "retriable": true,
+      "explanation": "A network error interrupted the payment. An automatic retry shortly after is safe and usually succeeds."
+    },
+    "actions": [
+      {
+        "action_id": "act_cf1ce0c8a1d2",
+        "case_id": "case_46b56956fcfe",
+        "type": "smart_retry",
+        "scheduled_at": "2026-08-21T20:26:00",
+        "executed_at": "2026-08-21T20:26:00",
+        "params": {
+          "recovery_odds": 0.65,
+          "expected_value_paise": 105625,
+          "retry_order_id": "order_TTVrF4Ou1OTSoY"
+        },
+        "outcome": "recovered",
+        "cost_paise": 0
+      }
+    ],
+    "recovered_paise": 162500,
+    "attempts": 1,
+    "contact_count": 0,
+    "closed_at": "2026-08-21T20:26:00"
+  },
+  {
+    "case_id": "case_048e96bdfc81",
+    "source_event": {
+      "event_id": "evt_3b982ef8daf61a",
+      "order_id": "order_47294739614ff3",
+      "customer_id": "cust_8428",
+      "amount_paise": 143200,
+      "method": "upi",
+      "status": "abandoned",
+      "error_code": null,
+      "error_reason": null,
+      "created_at": "2026-08-22T00:30:00",
+      "metadata": {
+        "sim": true,
+        "index": 5
+      }
+    },
+    "status": "recovered",
+    "diagnosis": {
+      "cause": "customer_dropoff",
+      "confidence": 0.9,
+      "retriable": false,
+      "explanation": "Checkout was opened but never completed. A single gentle reminder with a one-tap payment link is the appropriate intervention."
+    },
+    "actions": [
+      {
+        "action_id": "act_e8223625d0f2",
+        "case_id": "case_048e96bdfc81",
+        "type": "reminder",
+        "scheduled_at": "2026-08-22T09:05:00",
+        "executed_at": "2026-08-22T09:05:00",
+        "params": {
+          "recovery_odds": 0.22,
+          "expected_value_paise": 31454,
+          "payment_link_id": "plink_TTVrGhO102odQ0",
+          "short_url": "https://rzp.io/rzp/JDAL2Klb"
+        },
+        "outcome": "recovered",
+        "cost_paise": 50
+      }
+    ],
+    "recovered_paise": 143200,
+    "attempts": 1,
+    "contact_count": 1,
+    "closed_at": "2026-08-22T09:05:00"
+  },
+  {
+    "case_id": "case_9a43a73dbbfc",
+    "source_event": {
+      "event_id": "evt_b3aa7efe4458a8",
+      "order_id": "order_12476f57a5e5a5",
+      "customer_id": "cust_3803",
+      "amount_paise": 201500,
+      "method": "netbanking",
+      "status": "failed",
+      "error_code": "BAD_REQUEST_ERROR",
+      "error_reason": "network_error",
+      "created_at": "2026-08-22T09:30:00",
+      "metadata": {
+        "sim": true,
+        "index": 6
+      }
+    },
+    "status": "recovered",
+    "diagnosis": {
+      "cause": "network_error",
+      "confidence": 0.95,
+      "retriable": true,
+      "explanation": "A network error interrupted the payment. An automatic retry shortly after is safe and usually succeeds."
+    },
+    "actions": [
+      {
+        "action_id": "act_b41ee76b67e4",
+        "case_id": "case_9a43a73dbbfc",
+        "type": "smart_retry",
+        "scheduled_at": "2026-08-22T11:30:00",
+        "executed_at": "2026-08-22T11:30:00",
+        "params": {
+          "recovery_odds": 0.65,
+          "expected_value_paise": 130975,
+          "retry_order_id": "order_TTVrHhCtQJXVTw"
+        },
+        "outcome": "recovered",
+        "cost_paise": 0
+      }
+    ],
+    "recovered_paise": 201500,
+    "attempts": 1,
+    "contact_count": 0,
+    "closed_at": "2026-08-22T11:30:00"
+  },
+  {
+    "case_id": "case_a22cace36f3c",
+    "source_event": {
+      "event_id": "evt_a3d70628ece66f",
+      "order_id": "order_af42e12f3838b3",
+      "customer_id": "cust_6313",
+      "amount_paise": 239200,
+      "method": "upi",
+      "status": "failed",
+      "error_code": "BAD_REQUEST_ERROR",
+      "error_reason": "network_error",
+      "created_at": "2026-08-22T12:48:00",
+      "metadata": {
+        "sim": true,
+        "index": 7
+      }
+    },
+    "status": "recovered",
+    "diagnosis": {
+      "cause": "network_error",
+      "confidence": 0.95,
+      "retriable": true,
+      "explanation": "A network error interrupted the payment. An automatic retry shortly after is safe and usually succeeds."
+    },
+    "actions": [
+      {
+        "action_id": "act_4649dbe7a237",
+        "case_id": "case_a22cace36f3c",
+        "type": "smart_retry",
+        "scheduled_at": "2026-08-22T14:48:00",
+        "executed_at": "2026-08-22T14:48:00",
+        "params": {
+          "recovery_odds": 0.65,
+          "expected_value_paise": 155480,
+          "retry_order_id": "order_TTVrJ0e4ucyQmg"
+        },
+        "outcome": "recovered",
+        "cost_paise": 0
+      }
+    ],
+    "recovered_paise": 239200,
+    "attempts": 1,
+    "contact_count": 0,
+    "closed_at": "2026-08-22T14:48:00"
+  },
+  {
+    "case_id": "case_e37721e583d4",
+    "source_event": {
+      "event_id": "evt_580d7b71d8f564",
+      "order_id": "order_0b1f9163ce9ff5",
+      "customer_id": "cust_8527",
+      "amount_paise": 87800,
+      "method": "invoice",
+      "status": "overdue",
+      "error_code": null,
+      "error_reason": null,
+      "created_at": "2026-08-22T12:52:00",
+      "metadata": {
+        "sim": true,
+        "index": 3
+      }
+    },
+    "status": "recovered",
+    "diagnosis": {
+      "cause": "invoice_overdue",
+      "confidence": 1.0,
+      "retriable": false,
+      "explanation": "The invoice is past its due date. A polite reminder ladder with fixed escalation steps applies."
+    },
+    "actions": [
+      {
+        "action_id": "act_e4af69813a7a",
+        "case_id": "case_e37721e583d4",
+        "type": "invoice_escalation",
+        "scheduled_at": "2026-08-22T12:52:00",
+        "executed_at": "2026-08-22T12:52:00",
+        "params": {
+          "recovery_odds": 0.3,
+          "expected_value_paise": 26290,
+          "payment_link_id": "plink_TTVrKfju1ZvmAh",
+          "short_url": "https://rzp.io/rzp/ZaTaB7i5"
+        },
+        "outcome": "recovered",
+        "cost_paise": 50
+      }
+    ],
+    "recovered_paise": 87800,
+    "attempts": 1,
+    "contact_count": 1,
+    "closed_at": "2026-08-22T12:52:00"
+  },
+  {
+    "case_id": "case_35f289dcfe33",
+    "source_event": {
+      "event_id": "evt_77d21e02ff01cf",
+      "order_id": "order_8da0365bf89897",
+      "customer_id": "cust_1188",
+      "amount_paise": 75900,
+      "method": "upi",
+      "status": "abandoned",
+      "error_code": null,
+      "error_reason": null,
+      "created_at": "2026-08-22T13:32:00",
+      "metadata": {
+        "sim": true,
+        "index": 11
+      }
+    },
+    "status": "exhausted",
+    "diagnosis": {
+      "cause": "customer_dropoff",
+      "confidence": 0.9,
+      "retriable": false,
+      "explanation": "Checkout was opened but never completed. A single gentle reminder with a one-tap payment link is the appropriate intervention."
+    },
+    "actions": [
+      {
+        "action_id": "act_be69c915ddf5",
+        "case_id": "case_35f289dcfe33",
+        "type": "reminder",
+        "scheduled_at": "2026-08-22T13:32:00",
+        "executed_at": "2026-08-22T13:32:00",
+        "params": {
+          "recovery_odds": 0.22,
+          "expected_value_paise": 16648,
+          "live_error": "Too many requests"
+        },
+        "outcome": "no_response",
+        "cost_paise": 50
+      }
+    ],
+    "recovered_paise": 0,
+    "attempts": 1,
+    "contact_count": 1,
+    "closed_at": "2026-08-22T14:02:00"
+  }
+]

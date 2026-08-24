@@ -84,7 +84,10 @@ coverage for every case.
 
 Optional live mode: set `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` (test keys)
 to create real payment-link and order objects, and `ANTHROPIC_API_KEY` for
-LLM diagnosis of unclassified failures.
+LLM diagnosis of unclassified failures. A committed live run
+(`backend/data_live/`, 12 cases) contains real test-mode object ids — plus
+one rate-limited action that degraded gracefully; see
+[WHAT_BROKE.md](WHAT_BROKE.md) for that story.
 
 ## Honest limitations
 

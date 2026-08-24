@@ -1,0 +1,62 @@
+{
+  "cases_total": 12,
+  "total_at_risk_paise": 11988700,
+  "total_recovered_paise": 1324000,
+  "recovery_rate_by_value": 0.11,
+  "recovery_rate_by_count": 0.667,
+  "action_cost_paise": 300,
+  "net_recovered_paise": 1323700,
+  "cost_per_recovery_paise": 38,
+  "promises_made": 1,
+  "promises_kept": 1,
+  "avg_attempts": 0.92,
+  "status_counts": {
+    "recovered": 8,
+    "exhausted": 3,
+    "escalated": 1
+  },
+  "by_cause": {
+    "upi_app_failure": {
+      "cases": 1,
+      "at_risk_paise": 163800,
+      "recovered_paise": 163800,
+      "recovered_cases": 1,
+      "recovery_rate": 1.0
+    },
+    "customer_dropoff": {
+      "cases": 3,
+      "at_risk_paise": 706700,
+      "recovered_paise": 143200,
+      "recovered_cases": 1,
+      "recovery_rate": 0.333
+    },
+    "network_error": {
+      "cases": 5,
+      "at_risk_paise": 10652900,
+      "recovered_paise": 691400,
+      "recovered_cases": 4,
+      "recovery_rate": 0.8
+    },
+    "mandate_paused": {
+      "cases": 1,
+      "at_risk_paise": 139700,
+      "recovered_paise": 0,
+      "recovered_cases": 0,
+      "recovery_rate": 0.0
+    },
+    "insufficient_funds": {
+      "cases": 1,
+      "at_risk_paise": 237800,
+      "recovered_paise": 237800,
+      "recovered_cases": 1,
+      "recovery_rate": 1.0
+    },
+    "invoice_overdue": {
+      "cases": 1,
+      "at_risk_paise": 87800,
+      "recovered_paise": 87800,
+      "recovered_cases": 1,
+      "recovery_rate": 1.0
+    }
+  }
+}
