@@ -1,19 +1,20 @@
 {
   "cases_total": 12,
   "total_at_risk_paise": 11988700,
-  "total_recovered_paise": 1324000,
-  "recovery_rate_by_value": 0.11,
-  "recovery_rate_by_count": 0.667,
+  "total_recovered_paise": 1811600,
+  "recovery_rate_by_value": 0.151,
+  "recovery_rate_by_count": 0.75,
   "action_cost_paise": 300,
-  "net_recovered_paise": 1323700,
-  "cost_per_recovery_paise": 38,
+  "net_recovered_paise": 1811300,
+  "cost_per_recovery_paise": 33,
   "promises_made": 1,
   "promises_kept": 1,
+  "recoveries_real": 1,
   "avg_attempts": 0.92,
   "status_counts": {
-    "recovered": 8,
-    "exhausted": 3,
-    "escalated": 1
+    "recovered": 9,
+    "escalated": 1,
+    "exhausted": 2
   },
   "by_cause": {
     "upi_app_failure": {
@@ -26,9 +27,9 @@
     "customer_dropoff": {
       "cases": 3,
       "at_risk_paise": 706700,
-      "recovered_paise": 143200,
-      "recovered_cases": 1,
-      "recovery_rate": 0.333
+      "recovered_paise": 630800,
+      "recovered_cases": 2,
+      "recovery_rate": 0.667
     },
     "network_error": {
       "cases": 5,

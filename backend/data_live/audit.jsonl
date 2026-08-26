@@ -58,3 +58,4 @@
 {"ts": "2026-08-22T13:32:00", "event": "decision", "case_id": "case_35f289dcfe33", "action_type": "reminder", "scheduled_at": "2026-08-22T13:32:00", "params": {"recovery_odds": 0.22, "expected_value_paise": 16648}, "guardrails_checked": ["opt_out_gate", "high_value_gate", "max_attempts", "unknown_cause_gate", "contact_cap", "contact_cooldown", "quiet_hours", "expected_value"]}
 {"ts": "2026-08-22T13:32:00", "event": "executed", "case_id": "case_35f289dcfe33", "action_type": "reminder", "outcome": "no_response", "cost_paise": 50}
 {"ts": "2026-08-22T14:02:00", "event": "stopped", "case_id": "case_35f289dcfe33", "stop_reason": "playbook_exhausted", "guardrails_checked": ["opt_out_gate", "high_value_gate", "max_attempts", "unknown_cause_gate"]}
+{"ts": "2026-08-26T12:10:00.314695", "event": "reconciled_real_payment", "case_id": "case_75c9d120a38e", "payment_link_id": "plink_TTVrA9i9WL1QxE", "amount_paise": 487600, "previously_simulated": false}

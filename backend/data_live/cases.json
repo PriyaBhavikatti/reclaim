@@ -64,7 +64,7 @@
         "index": 8
       }
     },
-    "status": "exhausted",
+    "status": "recovered",
     "diagnosis": {
       "cause": "customer_dropoff",
       "confidence": 0.9,
@@ -82,13 +82,14 @@
           "recovery_odds": 0.22,
           "expected_value_paise": 107222,
           "payment_link_id": "plink_TTVrA9i9WL1QxE",
-          "short_url": "https://rzp.io/rzp/m08RTn0"
+          "short_url": "https://rzp.io/rzp/m08RTn0",
+          "real_payment": true
         },
         "outcome": "no_response",
         "cost_paise": 50
       }
     ],
-    "recovered_paise": 0,
+    "recovered_paise": 487600,
     "attempts": 1,
     "contact_count": 1,
     "closed_at": "2026-08-20T13:52:00"
